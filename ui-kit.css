@@ -1,0 +1,119 @@
+/* ui-kit.css — 押した反応・数字の動き・読み込み・知らせ・確定の札・並べ替え など、動きのある UI 部品
+   どのアプリでも <link rel="stylesheet" href="ui-kit.css"> で使える。名前はすべて uk- で始まる（ほかの CSS とぶつからない）
+   色は下の変数を上書きすれば変えられる。端末で「動きを減らす」設定の人には動きを止める */
+
+:root {
+  --uk-blue: #1d5fa8;
+  --uk-blue-soft: #e6eef8;
+  --uk-plus: #1e7a46;
+  --uk-plus-soft: #e6f4ec;
+  --uk-minus: #c0392b;
+  --uk-minus-soft: #fbeceb;
+  --uk-ink: #16202c;
+  --uk-muted: #5f6b7a;
+  --uk-line: #dfe4ea;
+  --uk-card: #fff;
+  --uk-ok: #4cc38a;
+  --uk-err: #ff8a7a;
+  --uk-spring: cubic-bezier(.3, 1.4, .5, 1);
+  --uk-ease: cubic-bezier(.2, .8, .2, 1);
+}
+
+/* ---- 01 押した反応：押した瞬間だけ縮む（.uk-press）＋ 押した所から波（ui-kit.js が付ける） ---- */
+.uk-press { position: relative; overflow: hidden; transition: transform .14s var(--uk-spring), background-color .2s, color .2s, border-color .2s; -webkit-tap-highlight-color: transparent; }
+.uk-press:active:not(:disabled) { transform: scale(.94); }
+.uk-press.uk-strong:active:not(:disabled) { transform: scale(.88); }
+.uk-rip { position: absolute; border-radius: 50%; pointer-events: none; background: currentColor; opacity: .25; transform: scale(0); animation: uk-rip .5s var(--uk-ease) forwards; }
+@keyframes uk-rip { to { transform: scale(1); opacity: 0; } }
+
+/* ---- 02 数字：増えたら下から、減ったら上から入り、一瞬だけ色がつく（UK.bump） ---- */
+.uk-num { display: inline-block; border-radius: 10px; font-variant-numeric: tabular-nums; }
+.uk-num.uk-up { animation: uk-flash-p .6s ease-out; }
+.uk-num.uk-down { animation: uk-flash-m .6s ease-out; }
+.uk-num.uk-up .uk-n { animation: uk-num-up .42s var(--uk-spring); }
+.uk-num.uk-down .uk-n { animation: uk-num-down .42s var(--uk-spring); }
+.uk-n { display: inline-block; }
+@keyframes uk-num-up { from { transform: translateY(45%) scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes uk-num-down { from { transform: translateY(-45%) scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes uk-flash-p { from { background: var(--uk-plus-soft); } to { background: transparent; } }
+@keyframes uk-flash-m { from { background: var(--uk-minus-soft); } to { background: transparent; } }
+
+/* ---- 03 小さな札（＋3 など）：ポンと出る ---- */
+.uk-badge { display: inline-block; min-width: 22px; height: 18px; padding: 0 5px; border-radius: 9px; font-size: 11px; line-height: 18px; font-weight: 700; text-align: center; color: #fff; background: var(--uk-plus); animation: uk-pop .3s var(--uk-spring); }
+.uk-badge.uk-m { background: var(--uk-minus); }
+@keyframes uk-pop { from { transform: scale(.3); } to { transform: none; } }
+
+/* ---- 04 スイッチ：<button class="uk-switch" role="switch" aria-checked="true"><span class="uk-track"><span class="uk-knob"></span></span>文字</button> ---- */
+.uk-switch { display: inline-flex; align-items: center; gap: 8px; font: inherit; cursor: pointer; }
+.uk-switch .uk-track { flex: none; position: relative; width: 34px; height: 20px; border-radius: 10px; background: #c5ccd6; transition: background-color .2s; }
+.uk-switch .uk-knob { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px #0003; transition: transform .25s var(--uk-spring); }
+.uk-switch[aria-checked="true"] .uk-track { background: var(--uk-blue); }
+.uk-switch[aria-checked="true"] .uk-knob { transform: translateX(14px); }
+
+/* ---- 05 くるくる：<span class="uk-spin"></span>。ボタンは UK.busy(ボタン, true) ---- */
+.uk-spin { display: inline-block; width: 1em; height: 1em; border: 2.5px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: uk-spin .7s linear infinite; vertical-align: -.15em; }
+@keyframes uk-spin { to { transform: rotate(360deg); } }
+
+/* ---- 06 スケルトン（読み込み中の仮の札）：<div class="uk-skel"><i></i><i style="width:60%"></i></div> ---- */
+.uk-skel { background: var(--uk-card); border: 1px solid var(--uk-line); border-radius: 12px; margin: 10px 0; overflow: hidden; }
+.uk-skel i { display: block; height: 14px; border-radius: 7px; margin: 14px 12px; background: linear-gradient(90deg, #e9edf2 25%, #f5f7fa 50%, #e9edf2 75%); background-size: 200% 100%; animation: uk-shim 1.2s linear infinite; }
+.uk-skel i:first-child { height: 36px; margin: 0; border-radius: 0; }
+@keyframes uk-shim { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+/* ---- 07 ふわっと出る：UK.enter(親要素) で子が順に下から出る ---- */
+.uk-enter { animation: uk-enter .32s var(--uk-ease) backwards; }
+@keyframes uk-enter { from { opacity: 0; transform: translateY(10px); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+
+/* ---- 08 知らせ（UK.toast）：✓を描く／失敗は「!」／取り消せる間は下の線が縮む ---- */
+.uk-toast { position: fixed; z-index: 1000; left: 12px; right: 12px; max-width: 560px; margin: 0 auto; bottom: calc(12px + env(safe-area-inset-bottom)); background: var(--uk-ink); color: #fff; border-radius: 12px; padding: 12px 14px; display: flex; gap: 10px; align-items: center; transform: translateY(160%); transition: transform .35s var(--uk-spring); overflow: hidden; box-shadow: 0 8px 24px #16202c40; font-size: 14px; }
+.uk-toast.uk-on { transform: none; }
+.uk-toast .uk-msg { flex: 1; }
+.uk-toast button { flex: none; background: #fff; color: var(--uk-ink); border: 0; border-radius: 8px; padding: 8px 12px; font: inherit; font-weight: 700; }
+.uk-toast .uk-ic { flex: none; width: 26px; height: 26px; }
+.uk-toast .uk-ic circle { fill: none; stroke: var(--uk-ok); stroke-width: 2.5; stroke-dasharray: 70; stroke-dashoffset: 70; }
+.uk-toast .uk-ic path { fill: none; stroke: var(--uk-ok); stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 20; stroke-dashoffset: 20; }
+.uk-toast.uk-on .uk-ic circle { animation: uk-draw .35s .05s var(--uk-ease) forwards; }
+.uk-toast.uk-on .uk-ic path { animation: uk-draw .25s .35s var(--uk-ease) forwards; }
+.uk-toast.uk-err .uk-ic circle, .uk-toast.uk-err .uk-ic path { stroke: var(--uk-err); }
+@keyframes uk-draw { to { stroke-dashoffset: 0; } }
+.uk-toast .uk-bar { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--uk-ok); transform-origin: left; transform: scaleX(0); }
+.uk-toast.uk-timed .uk-bar { animation: uk-countdown var(--uk-t, 6s) linear forwards; }
+@keyframes uk-countdown { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* ---- 09 下からせり上がる画面（UK.sheet）：<div class="uk-sheet"><div class="uk-panel">…</div></div> ---- */
+.uk-sheet { position: fixed; inset: 0; z-index: 900; background: #16202c88; display: none; align-items: flex-end; justify-content: center; }
+.uk-sheet.uk-on { display: flex; animation: uk-fade .2s ease-out; }
+.uk-panel { background: var(--uk-card); width: 100%; max-width: 560px; border-radius: 16px 16px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); max-height: 92vh; overflow: auto; }
+.uk-sheet.uk-on .uk-panel { animation: uk-sheet-up .3s var(--uk-ease); }
+@keyframes uk-sheet-up { from { transform: translateY(40%); opacity: .4; } to { transform: none; opacity: 1; } }
+@keyframes uk-fade { from { background: #16202c00; } }
+
+/* ---- 10 確定を聞く札（UK.batch）：まとめて押して、手を止めたら「確定する／取り消す」 ---- */
+.uk-confirm { position: fixed; z-index: 1001; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); max-width: 560px; margin: 0 auto; background: var(--uk-card); color: var(--uk-ink); border: 1.5px solid var(--uk-blue); border-radius: 14px; padding: 12px 14px; box-shadow: 0 10px 30px #16202c40; transform: translateY(170%); transition: transform .35s var(--uk-spring); }
+.uk-confirm.uk-on { transform: none; }
+.uk-confirm .uk-title { font-weight: 700; font-size: 16px; margin-bottom: 6px; }
+.uk-confirm .uk-list div { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; padding: 3px 0; border-top: 1px dashed var(--uk-line); }
+.uk-confirm .uk-list div:first-child { border-top: 0; }
+.uk-confirm .uk-list .uk-w { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.uk-confirm .uk-list .uk-v { flex: none; font-variant-numeric: tabular-nums; }
+.uk-confirm .uk-p { color: var(--uk-plus); } .uk-confirm .uk-m { color: var(--uk-minus); }
+.uk-confirm .uk-more { color: var(--uk-muted); justify-content: flex-start; }
+.uk-acts { display: flex; gap: 8px; margin-top: 10px; }
+.uk-acts button { flex: 1; padding: 12px; border-radius: 10px; font: inherit; font-size: 16px; font-weight: 700; border: 1px solid var(--uk-line); background: #fff; color: var(--uk-ink); }
+.uk-acts .uk-ok { background: var(--uk-blue); border-color: var(--uk-blue); color: #fff; }
+.uk-acts button:disabled { opacity: .5; }
+.uk-pending { box-shadow: inset 0 0 0 1.5px var(--uk-blue); background: var(--uk-blue-soft); color: var(--uk-blue); }
+
+/* ---- 11 指でつかんで並べ替え（UK.sortable）：行に .uk-sort-row ---- */
+.uk-sort-row { display: flex; align-items: center; gap: 10px; height: 50px; padding: 0 6px 0 10px; margin-bottom: 6px; border: 1px solid var(--uk-line); border-radius: 10px; background: #fff; position: relative; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; }
+.uk-sort-row::after { content: "≡"; margin-left: auto; font-size: 22px; color: var(--uk-muted); padding: 0 8px; line-height: 1; }
+.uk-sort-row.uk-moved { background: #eef4fb; border-color: #b9d0ea; }
+.uk-sort-row.uk-shift { transition: transform .15s; }
+.uk-sort-row.uk-drag { z-index: 2; background: #eef4fb; border-color: var(--uk-blue); box-shadow: 0 8px 20px #16202c33; cursor: grabbing; }
+.uk-sort-row:focus-visible { outline: 2px solid var(--uk-blue); outline-offset: 1px; }
+
+/* ---- 動きを減らす設定の端末では止める ---- */
+@media (prefers-reduced-motion: reduce) {
+  [class*="uk-"], [class*="uk-"]::before, [class*="uk-"]::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .uk-rip { display: none; }
+}

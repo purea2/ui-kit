@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ui-kit 見本：動きのある UI 部品</title>
+<link rel="stylesheet" href="ui-kit.css">
+<style>
+  body { margin: 0; background: #f3f5f8; color: var(--uk-ink); font: 16px/1.6 "Noto Sans JP", "Hiragino Sans", system-ui, sans-serif; padding-bottom: 240px; }
+  header { background: var(--uk-blue); color: #fff; padding: 22px 18px; }
+  header h1 { margin: 0; font-size: 22px; }
+  header p { margin: 4px 0 0; opacity: .85; font-size: 14px; }
+  main { max-width: 760px; margin: 0 auto; padding: 8px 14px; }
+  section { background: #fff; border: 1px solid var(--uk-line); border-radius: 14px; padding: 14px 16px; margin: 14px 0; }
+  h2 { margin: 0; font-size: 17px; } h2 span { color: var(--uk-blue); font-variant-numeric: tabular-nums; margin-right: 6px; }
+  .what { margin: 2px 0 12px; color: var(--uk-muted); font-size: 14px; }
+  .demo { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  code { background: #f1f4f8; border-radius: 6px; padding: 1px 6px; font-size: 13px; }
+  .btn { border: 1px solid var(--uk-line); background: #fff; color: var(--uk-ink); border-radius: 10px; padding: 10px 16px; font: inherit; font-weight: 700; }
+  .btn.blue { background: var(--uk-blue); border-color: var(--uk-blue); color: #fff; }
+  .pm { display: grid; grid-template-columns: 48px 56px 48px; gap: 6px; align-items: center; }
+  .b { height: 44px; border-radius: 10px; font-size: 24px; font-weight: 700; line-height: 1; border: 1px solid; }
+  .b.m { background: var(--uk-minus-soft); color: var(--uk-minus); border-color: #e8b4ae; }
+  .b.p { background: var(--uk-plus-soft); color: var(--uk-plus); border-color: #a9d4ba; }
+  .b:disabled { opacity: .35; }
+  .uk-num { position: relative; text-align: center; font-size: 22px; font-weight: 800; height: 44px; line-height: 44px; }
+  .uk-num .uk-badge { position: absolute; top: -8px; right: -6px; }
+  .rows > div { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; border-top: 1px solid var(--uk-line); }
+  .rows > div:first-child { border-top: 0; }
+  .card { border: 1px solid var(--uk-line); border-radius: 10px; padding: 10px 12px; margin: 6px 0; background: #fff; }
+  #skelBox { width: 100%; }
+  .sw-dark { background: var(--uk-blue); color: #fff; border: 1px solid #ffffff88; border-radius: 10px; padding: 8px 12px; }
+  .sw-dark .uk-track { background: #ffffff55; } .sw-dark[aria-checked="true"] { background: #fff; color: var(--uk-blue); }
+  .sw-plain { background: none; border: 0; padding: 4px 0; color: var(--uk-ink); }
+  label { display: block; font-size: 13px; color: var(--uk-muted); margin: 10px 0 4px; }
+  input { width: 100%; box-sizing: border-box; font: inherit; border: 1px solid var(--uk-line); border-radius: 10px; padding: 10px 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>動きのある UI 部品（ui-kit）</h1>
+  <p>押して試せる見本。どのアプリでも ui-kit.css と ui-kit.js を読み込めば使えます。名前はすべて uk- で始まります。</p>
+</header>
+<main>
+
+<section>
+  <h2><span>01</span>押した反応</h2>
+  <p class="what">押した瞬間だけ縮み、押した所から波が広がる。<code>class="uk-press"</code> を付けるだけ（強めに縮めるなら <code>uk-strong</code> も）。</p>
+  <div class="demo"><button class="btn blue uk-press" type="button">保存する</button><button class="btn uk-press" type="button">やめる</button><button class="b p uk-press uk-strong" type="button" style="width:48px">＋</button></div>
+</section>
+
+<section>
+  <h2><span>02</span>数字の動き＋小さな札</h2>
+  <p class="what">増えたら下から、減ったら上から数字が入り、一瞬だけ緑か赤に光る。<code>UK.bump(要素, 新しい数, 増減)</code>、札は <code>UK.badge(親, '+3')</code>。</p>
+  <div class="demo">
+    <div class="pm"><button class="b m uk-press uk-strong" type="button" id="numM">−</button><div class="uk-num" id="num"><span class="uk-n">5</span></div><button class="b p uk-press uk-strong" type="button" id="numP">＋</button></div>
+    <button class="btn uk-press" type="button" id="badgeBtn">札を出す／消す</button>
+  </div>
+</section>
+
+<section>
+  <h2><span>03</span>スイッチ</h2>
+  <p class="what">つまみと色がいっしょに動く。押すと <code>aria-checked</code> が入れ替わり、<code>uk-change</code> の知らせが飛ぶ。</p>
+  <div class="demo">
+    <button class="uk-switch uk-press sw-dark" type="button" role="switch" aria-checked="true"><span class="uk-track"><span class="uk-knob"></span></span>あるものだけ</button>
+    <button class="uk-switch sw-plain" type="button" role="switch" aria-checked="false" id="sw2"><span class="uk-track"><span class="uk-knob"></span></span><span id="sw2t">通知：オフ</span></button>
+  </div>
+</section>
+
+<section>
+  <h2><span>04</span>読み込み中（スケルトン・くるくる）とふわっと出る</h2>
+  <p class="what">読み込む間は灰色の仮の札。届いたら <code>UK.enter(親)</code> で順にふわっと出す。ボタンは <code>UK.busy(ボタン, true)</code> でくるくる。</p>
+  <div class="demo"><button class="btn blue uk-press" type="button" id="loadBtn">読み込む</button><span><span class="uk-spin" style="color:var(--uk-blue)"></span> 読み込み中…</span></div>
+  <div id="skelBox"></div>
+</section>
+
+<section>
+  <h2><span>05</span>知らせ（✓・!・取り消しの残り時間）</h2>
+  <p class="what">下から出る知らせ。うまくいったら✓を描き、失敗は赤い「!」。取り消せる間は下の線が縮む。<code>UK.toast('文', { undo: 関数, error: true })</code></p>
+  <div class="demo"><button class="btn uk-press" type="button" id="t1">うまくいった</button><button class="btn uk-press" type="button" id="t2">取り消し付き</button><button class="btn uk-press" type="button" id="t3">失敗した</button></div>
+</section>
+
+<section>
+  <h2><span>06</span>下からせり上がる画面</h2>
+  <p class="what">入力や確認の画面を下から出す。外を押すと閉じる。<code>UK.sheet.open(要素)</code> / <code>UK.sheet.close(要素)</code></p>
+  <div class="demo"><button class="btn uk-press" type="button" id="openSheet">新しい資材を足す</button></div>
+</section>
+
+<section>
+  <h2><span>07</span>まとめて押して、手を止めたら確定を聞く</h2>
+  <p class="what">続けて何回でも押せて、2.5秒手を止めると「確定する／取り消す」の札が出る。確定するまでは送らない。<code>UK.batch({...})</code></p>
+  <div class="rows" id="batchRows"></div>
+</section>
+
+<section>
+  <h2><span>08</span>指でつかんで並べ替え</h2>
+  <p class="what">行をつかんで上下にスライド。ほかの行がよける。矢印キーでも動く。<code>UK.sortable(入れ物, { onMove(from, to) })</code></p>
+  <div id="sortList"></div>
+</section>
+
+</main>
+
+<div class="uk-sheet" id="sheet" aria-hidden="true">
+  <div class="uk-panel">
+    <h3 style="margin:0 0 6px">新しい資材を足す</h3>
+    <label for="nm">品名</label><input id="nm" placeholder="例：エルボ（白）">
+    <label for="sp">規格・サイズ</label><input id="sp" placeholder="例：25A">
+    <div class="uk-acts"><button class="uk-press" type="button" id="sheetCancel">やめる</button><button class="uk-press uk-ok" type="button" id="sheetOk">足す</button></div>
+  </div>
+</div>
+
+<script src="ui-kit.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+
+  // 02 数字
+  let n = 5;
+  $('numP').onclick = () => { n++; UK.bump($('num'), n, +1); $('numM').disabled = n <= 0; };
+  $('numM').onclick = () => { if (n <= 0) return; n--; UK.bump($('num'), n, -1); $('numM').disabled = n <= 0; };
+  let badgeOn = false;
+  $('badgeBtn').onclick = () => { badgeOn = !badgeOn; UK.badge($('num'), badgeOn ? '+3' : ''); };
+
+  // 03 スイッチ
+  $('sw2').addEventListener('uk-change', e => { $('sw2t').textContent = '通知：' + (e.detail.checked ? 'オン' : 'オフ'); });
+
+  // 04 読み込み
+  $('loadBtn').onclick = async () => {
+    UK.busy($('loadBtn'), true); UK.skeleton($('skelBox'), 3);
+    await wait(1500);
+    $('skelBox').innerHTML = ['配管用炭素鋼鋼管(白)', 'エルボ(VF)', 'チーズ'].map(s => '<div class="card"><b>' + s + '</b><br><small>25A・32A・40A</small></div>').join('');
+    UK.enter($('skelBox')); UK.busy($('loadBtn'), false);
+  };
+
+  // 05 知らせ
+  $('t1').onclick = () => UK.toast('保存しました');
+  $('t2').onclick = () => UK.toast('25A 半切りを1つ減らしました（残り 4）', { undo: () => UK.toast('元に戻しました') });
+  $('t3').onclick = () => UK.toast('つながりませんでした。開き直してください', { error: true });
+
+  // 06 せり上がる画面
+  $('openSheet').onclick = () => { UK.sheet.open($('sheet')); setTimeout(() => $('nm').focus(), 60); };
+  $('sheetCancel').onclick = () => UK.sheet.close($('sheet'));
+  $('sheetOk').onclick = async () => { UK.busy($('sheetOk'), true); await wait(900); UK.busy($('sheetOk'), false); UK.sheet.close($('sheet')); UK.toast('足しました（' + ($('nm').value || 'エルボ（白）') + ' ' + $('sp').value + '）'); };
+
+  // 07 まとめて確定
+  const stock = [{ id: 'a', name: '25A 半切り', qty: 4 }, { id: 'b', name: '32A 半切り', qty: 6 }, { id: 'c', name: '40A 半切り', qty: 1 }];
+  const find = id => stock.find(s => s.id === id);
+  function drawRow(s, d) {
+    const p = batch.get(s.id), num = document.querySelector('#batchRows [data-n="' + s.id + '"]');
+    num.classList.toggle('uk-pending', !!p);
+    UK.bump(num, s.qty + p, d);
+    UK.badge(num, p ? (p > 0 ? '+' : '−') + Math.abs(p) : '', p < 0 ? 'minus' : 'plus');
+    document.querySelector('#batchRows [data-m="' + s.id + '"]').disabled = s.qty + p <= 0;
+  }
+  const batch = UK.batch({
+    label: id => find(id).name,
+    from: id => find(id).qty,
+    onConfirm: async list => {
+      await wait(800);   // ここで本当はサーバーに送る
+      list.forEach(v => { find(v.key).qty += v.delta; });
+      list.forEach(v => drawRow(find(v.key), 0));
+      UK.toast(list.length + ' 件を確定しました', { undo: () => { list.forEach(v => { find(v.key).qty -= v.delta; drawRow(find(v.key), -v.delta); }); UK.toast('元に戻しました'); } });
+    },
+    onCancel: list => { list.forEach(v => drawRow(find(v.key), -v.delta)); UK.toast('取り消しました（数は変えていません）'); }
+  });
+  $('batchRows').innerHTML = stock.map(s => '<div><span>' + s.name + '</span><div class="pm"><button class="b m uk-press uk-strong" type="button" data-m="' + s.id + '"' + (s.qty <= 0 ? ' disabled' : '') + '>−</button><div class="uk-num" data-n="' + s.id + '"><span class="uk-n">' + s.qty + '</span></div><button class="b p uk-press uk-strong" type="button" data-p="' + s.id + '">＋</button></div></div>').join('');
+  $('batchRows').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const id = b.dataset.p || b.dataset.m, d = b.dataset.p ? 1 : -1, s = find(id);
+    if (s.qty + batch.get(id) + d < 0) return;
+    batch.add(id, d); drawRow(s, d);
+  });
+
+  // 08 並べ替え
+  let kinds = ['配管', 'ソケット', 'エルボ', 'チーズ', '異形チーズ', 'レジューサー'], moved = '';
+  function drawSort() { $('sortList').innerHTML = kinds.map((k, i) => '<div class="uk-sort-row' + (k === moved ? ' uk-moved' : '') + '" tabindex="0">' + (i + 1) + '　' + k + '</div>').join(''); }
+  UK.sortable($('sortList'), { onMove(from, to) { const [k] = kinds.splice(from, 1); kinds.splice(to, 0, k); moved = k; drawSort(); } });
+  drawSort();
+</script>
+</body>
+</html>
